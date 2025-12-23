@@ -208,3 +208,67 @@ docker-compose down -v
 - Insert traffic data using POST endpoint
 
 - Confirm data persistence in PostgreSQL container
+
+---
+---
+
+# 🔁 Manual Container Execution (Without Docker Compose)
+
+In some scenarios (learning, debugging, interviews), the application can be executed **without using `docker-compose.yml`** by manually running each container and connecting them through a Docker network.
+
+> ⚠️ This approach is intended for understanding Docker internals and is **not recommended for production use**.
+
+---
+
+## 🧩 Step 1: Create a Docker Network
+
+```bash
+docker network create urbanflow-net
+```
+# 🐘 Step 2: Run PostgreSQL Container
+```bash
+docker run -d \
+--name urbanflow-postgres \
+--network urbanflow-net \
+-e POSTGRES_DB=urbanflow \
+-e POSTGRES_USER=postgres \
+-e POSTGRES_PASSWORD=postgres \
+-v pgdata:/var/lib/postgresql/data \
+postgres:15-alpine
+```
+# 🔴 Step 3: Run Redis Container
+```bash
+docker run -d \
+--name urbanflow-redis \
+--network urbanflow-net \
+redis:7-alpine
+```
+# 🚀 Step 4: Run Urban Flow API Container
+```bash
+docker run -d \
+--name urbanflow-api \
+--network urbanflow-net \
+-p 8000:8000 \
+-e DATABASE_URL=postgresql://postgres:postgres@urbanflow-postgres:5432/urbanflow \
+ashwani12340987/urbanflowapi:v1
+```
+
+# 🔍 Step 5: Verify Running Containers
+```bash
+docker ps
+```
+# 🌐 Application Access
+```bash
+API Root      : http://localhost:8000
+Swagger UI   : http://localhost:8000/docs
+OpenAPI JSON : http://localhost:8000/openapi.json
+```
+# 🛑 Stop and Remove Containers
+```bash
+docker stop urbanflow-api urbanflow-postgres urbanflow-redis
+docker rm urbanflow-api urbanflow-postgres urbanflow-redis
+```
+# 🧹 Cleanup Network (Optional)
+```bash
+docker network rm urbanflow-net
+```
